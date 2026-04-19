@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Brew Haven — Where Every Sip Feels Like Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --espresso:#1a1008;--roast:#3b1f0e;--caramel:#c07d3a;--gold:#d4a25a;
+  --cream:#f7f0e6;--latte:#e8d5b7;--warm:#fdfaf5;
+  --tmid:#5a3e2b;--tlight:#9a7a5e;
+  --r:16px;--t:.35s cubic-bezier(.4,0,.2,1);
+  --s1:0 2px 16px rgba(26,16,8,.1);
+  --s2:0 8px 36px rgba(26,16,8,.16);
+  --s3:0 20px 60px rgba(26,16,8,.24);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--warm);color:var(--espresso);overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--caramel);border-radius:99px}
+a{text-decoration:none;color:inherit}img{display:block;max-width:100%}
+
+/* ── SCROLL PROGRESS ── */
+#prog{position:fixed;top:0;left:0;height:3px;z-index:9000;background:linear-gradient(90deg,var(--caramel),var(--gold));width:0;transition:width .08s}
+
+/* ── PRELOADER ── */
+#pre{position:fixed;inset:0;background:var(--espresso);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s,visibility .6s}
+#pre.gone{opacity:0;visibility:hidden}
+.pre-logo{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--warm);letter-spacing:.1em}
+.pre-logo span{color:var(--gold);font-style:italic}
+.pre-bar{width:140px;height:2px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.pre-fill{height:100%;background:var(--caramel);border-radius:99px;animation:preLoad 1.6s ease forwards}
+@keyframes preLoad{from{width:0}to{width:100%}}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--espresso);color:var(--cream);padding:12px 26px;border-radius:99px;font-size:.85rem;box-shadow:var(--s2);z-index:8000;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── CART BTN ── */
+#cartBtn{position:fixed;bottom:26px;right:22px;z-index:1100;background:var(--caramel);color:#fff;border:none;cursor:pointer;width:56px;height:56px;border-radius:50%;font-size:1.3rem;box-shadow:0 4px 20px rgba(192,125,58,.5);display:flex;align-items:center;justify-content:center;transition:transform var(--t),background var(--t)}
+#cartBtn:hover{background:var(--gold);transform:scale(1.1)}
+#cartCount{position:absolute;top:-5px;right:-5px;background:#e63946;color:#fff;font-size:.6rem;font-weight:700;min-width:20px;height:20px;border-radius:99px;padding:0 5px;display:none;align-items:center;justify-content:center;border:2px solid var(--warm)}
+
+/* ── WHATSAPP ── */
+#waBtn{position:fixed;bottom:26px;left:22px;z-index:1100;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:transform var(--t)}
+#waBtn:hover{transform:scale(1.1)}
+
+/* ── BACK TOP ── */
+#backTop{position:fixed;bottom:92px;right:22px;z-index:1099;width:42px;height:42px;border-radius:50%;background:var(--warm);border:1.5px solid var(--latte);color:var(--espresso);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;box-shadow:var(--s1);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity var(--t),transform var(--t)}
+#backTop.show{opacity:1;transform:translateY(0);pointer-events:all}
+#backTop:hover{background:var(--espresso);color:var(--cream)}
+
+/* ── OVERLAY + CART DRAWER ── */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:2000;opacity:0;pointer-events:none;transition:opacity .35s}
+#overlay.show{opacity:1;pointer-events:all}
+#cartDrawer{position:fixed;top:0;right:-440px;width:min(420px,100vw);height:100vh;background:var(--warm);z-index:2100;box-shadow:-4px 0 40px rgba(0,0,0,.18);transition:right .4s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+#cartDrawer.open{right:0}
+.cart-hd{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-bottom:1px solid var(--latte)}
+.cart-hd h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem}
+.cart-hd button{background:none;border:none;cursor:pointer;font-size:1.1rem;width:34px;height:34px;border-radius:50%;transition:background var(--t);display:flex;align-items:center;justify-content:center}
+.cart-hd button:hover{background:var(--cream)}
+.cart-body{flex:1;overflow-y:auto;padding:18px 26px;display:flex;flex-direction:column;gap:12px}
+.cart-empty{text-align:center;color:var(--tlight);padding:50px 0}
+.cart-empty span{font-size:2.5rem;display:block;margin-bottom:10px}
+.cart-item{display:flex;gap:13px;align-items:center;background:var(--cream);border-radius:12px;padding:11px 13px}
+.cart-item img{width:50px;height:50px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.cart-item-name{font-size:.87rem;font-weight:500;margin-bottom:2px}
+.cart-item-price{font-size:.78rem;color:var(--caramel)}
+.cart-item-qty{display:flex;align-items:center;gap:7px;margin-top:6px}
+.qbtn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--latte);background:var(--warm);cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:background var(--t)}
+.qbtn:hover{background:var(--caramel);border-color:var(--caramel);color:#fff}
+.qnum{font-size:.84rem;font-weight:600;min-width:16px;text-align:center}
+.cart-rm{background:none;border:none;cursor:pointer;color:var(--tlight);font-size:.75rem;margin-left:auto;padding:3px;transition:color var(--t)}
+.cart-rm:hover{color:#e63946}
+.cart-ft{padding:16px 26px 26px;border-top:1px solid var(--latte)}
+.cart-total{display:flex;justify-content:space-between;margin-bottom:14px;font-weight:500}
+.cart-total span:last-child{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--roast)}
+.cart-co{width:100%;padding:14px;border-radius:99px;border:none;cursor:pointer;background:var(--espresso);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;letter-spacing:.05em;transition:background var(--t)}
+.cart-co:hover{background:var(--caramel)}
+
+/* ── MODALS ── */
+.modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal.open{opacity:1;pointer-events:all}
+.mwrap{position:relative;width:100%;max-width:520px}
+.mbox{background:var(--warm);border-radius:22px;box-shadow:var(--s3);overflow:hidden;transform:translateY(24px);transition:transform .35s cubic-bezier(.4,0,.2,1);max-height:92vh;overflow-y:auto}
+.modal.open .mbox{transform:translateY(0)}
+.mx{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);color:#fff;border:none;cursor:pointer;width:32px;height:32px;border-radius:50%;font-size:.9rem;display:flex;align-items:center;justify-content:center;z-index:2;transition:background var(--t)}
+.mx:hover{background:rgba(0,0,0,.7)}
+.mx.dk{background:rgba(26,16,8,.12);color:var(--espresso)}
+.mx.dk:hover{background:var(--latte)}
+.mimg{width:100%;height:230px;object-fit:cover}
+.mbody{padding:24px 28px 30px}
+.mtag{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--caramel);margin-bottom:5px}
+.mname{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:500;margin-bottom:8px}
+.mdesc{font-size:.88rem;color:var(--tmid);line-height:1.75;margin-bottom:20px}
+.mfoot{display:flex;align-items:center;gap:12px}
+.mprice{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;color:var(--roast)}
+.madd{flex:1;padding:13px;border-radius:99px;border:none;cursor:pointer;background:var(--espresso);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.87rem;font-weight:500;transition:background var(--t)}
+.madd:hover{background:var(--caramel)}
+
+/* Form modals */
+.fbody{padding:28px 30px 32px}
+.fbody h3{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:400;margin-bottom:5px}
+.fsub{font-size:.85rem;color:var(--tlight);margin-bottom:22px;line-height:1.6}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.fg label{font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--caramel);font-weight:500}
+.fi{padding:11px 15px;border-radius:10px;border:1.5px solid var(--latte);background:var(--cream);font-family:'DM Sans',sans-serif;font-size:.87rem;color:var(--espresso);outline:none;transition:border-color var(--t);width:100%}
+.fi:focus{border-color:var(--caramel)}
+.fsub-btn{width:100%;padding:14px;border-radius:99px;border:none;cursor:pointer;background:var(--espresso);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;letter-spacing:.04em;margin-top:4px;transition:background var(--t),transform var(--t)}
+.fsub-btn:hover{background:var(--caramel);transform:translateY(-1px)}
+
+/* ── TICKER ── */
+.ticker{position:fixed;top:0;left:0;right:0;z-index:1001;background:var(--roast);color:var(--cream);height:32px;display:flex;align-items:center;overflow:hidden}
+.ticker-track{display:flex;white-space:nowrap;animation:tick 28s linear infinite}
+.ticker-track:hover{animation-play-state:paused}
+.ti{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:0 32px;color:rgba(247,240,230,.85);display:flex;align-items:center;gap:8px}
+.td{color:var(--gold);font-size:.45rem}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── NAVBAR ── */
+nav{position:fixed;top:32px;width:100%;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:20px 6%;transition:background var(--t),box-shadow var(--t),top var(--t),padding var(--t)}
+nav.scrolled{top:0;background:rgba(253,250,245,.96);backdrop-filter:blur(14px);box-shadow:var(--s1);padding:13px 6%}
+.nav-logo{display:flex;align-items:center;gap:9px;cursor:pointer}
+.nav-logo-ico{width:36px;height:36px;background:var(--caramel);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+.nav-logo-txt{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:var(--espresso)}
+.nav-links{display:flex;gap:32px;list-style:none;align-items:center}
+.nav-links a{font-size:.79rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--espresso);position:relative;transition:color var(--t);cursor:pointer}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-3px;width:0;height:1.5px;background:var(--caramel);transition:width var(--t)}
+.nav-links a:hover{color:var(--caramel)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:var(--espresso)!important;color:var(--cream)!important;padding:9px 20px!important;border-radius:99px!important}
+.nav-cta:hover{background:var(--caramel)!important}
+.nav-cta::after{display:none!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:3px}
+.hamburger span{display:block;width:23px;height:2px;background:var(--espresso);border-radius:99px;transition:var(--t)}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-menu{display:none;position:fixed;inset:0;background:var(--warm);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.mob-menu.open{display:flex}
+.mob-menu a{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--espresso);cursor:pointer;transition:color var(--t)}
+.mob-menu a:hover{color:var(--caramel)}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--espresso)}
+.hslide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease-in-out;animation:kb 9s ease-in-out infinite alternate}
+.hslide.active{opacity:1}
+@keyframes kb{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.06) translate(-1%,.5%)}100%{transform:scale(1.04) translate(.8%,-.8%)} }
+.hovl{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(26,16,8,.6) 0%,rgba(26,16,8,.25) 40%,rgba(26,16,8,.72) 100%)}
+.hcontent{position:relative;z-index:3;text-align:center;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.hpill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);color:var(--latte);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;padding:7px 18px;border-radius:99px;animation:fadeUp .8s .2s both}
+.hh1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,7vw,6rem);font-weight:300;color:var(--warm);line-height:1.1;max-width:780px;animation:fadeUp .9s .35s both}
+.hh1 em{font-style:italic;color:var(--gold)}
+.hp{font-size:clamp(.94rem,2vw,1.1rem);color:rgba(247,240,230,.78);font-weight:300;max-width:440px;line-height:1.72;animation:fadeUp .9s .5s both}
+.hbtns{display:flex;gap:13px;flex-wrap:wrap;justify-content:center;animation:fadeUp .9s .65s both}
+.btn-pri{display:inline-flex;align-items:center;gap:7px;background:var(--caramel);color:var(--warm);padding:14px 30px;border-radius:99px;font-size:.87rem;font-weight:500;letter-spacing:.05em;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:transform var(--t),box-shadow var(--t),background var(--t);box-shadow:0 4px 20px rgba(192,125,58,.45)}
+.btn-pri:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(192,125,58,.5);background:var(--gold)}
+.btn-out{display:inline-flex;align-items:center;border:1.5px solid rgba(255,255,255,.5);color:var(--warm);padding:13px 28px;border-radius:99px;font-size:.87rem;font-weight:400;cursor:pointer;background:none;font-family:'DM Sans',sans-serif;transition:border-color var(--t),background var(--t),transform var(--t)}
+.btn-out:hover{border-color:var(--gold);background:rgba(212,162,90,.14);transform:translateY(-2px)}
+
+/* floating photo cards */
+.hfloats{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.hfc{position:absolute;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.15);box-shadow:0 16px 50px rgba(0,0,0,.4);opacity:0;transition:opacity 1s}
+.hfc.vis{opacity:1}
+.hfc img{width:100%;height:100%;object-fit:cover}
+.hfc1{width:150px;height:190px;top:18%;right:8%;animation:flt1 7s ease-in-out infinite}
+.hfc2{width:120px;height:150px;bottom:24%;right:14%;animation:flt2 8s ease-in-out infinite}
+.hfc3{width:105px;height:130px;top:26%;right:22%;animation:flt3 9s ease-in-out infinite}
+@keyframes flt1{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+@keyframes flt2{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-10px) rotate(-1.5deg)}}
+@keyframes flt3{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-18px) rotate(2deg)}}
+
+/* dots */
+.hdots{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:3}
+.hdot{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.35);border:none;cursor:pointer;padding:0;transition:background var(--t),width .3s}
+.hdot.active{background:var(--gold);width:22px}
+.hscroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;color:rgba(247,240,230,.45);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;z-index:3;animation:fadeUp .9s .9s both}
+.hscroll-line{width:1px;height:42px;background:linear-gradient(to bottom,rgba(247,240,230,.45),transparent);animation:sp 2s ease-in-out infinite}
+@keyframes sp{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ── SECTION DEFAULTS ── */
+section{padding:90px 6%}
+.stag{display:inline-block;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--caramel);font-weight:500;margin-bottom:11px}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,4.5vw,3.1rem);font-weight:400;line-height:1.15;color:var(--espresso)}
+.stitle em{font-style:italic;color:var(--caramel)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.vis{opacity:1;transform:none}
+.rd1{transition-delay:.1s}.rd2{transition-delay:.2s}.rd3{transition-delay:.3s}
+
+/* ── PRESS STRIP ── */
+#press{background:var(--espresso);padding:44px 6%}
+.press-lbl{text-align:center;font-size:.67rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(247,240,230,.28);margin-bottom:28px}
+.press-row{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:44px}
+.press-item{text-align:center;opacity:.44;transition:opacity var(--t);cursor:default}
+.press-item:hover{opacity:.9}
+.press-pub{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;color:var(--cream)}
+.press-stars{color:var(--gold);font-size:.63rem;letter-spacing:2px;margin:3px 0}
+.press-q{font-size:.7rem;color:rgba(247,240,230,.48);font-style:italic;max-width:128px;line-height:1.5}
+
+/* ── MENU ── */
+#menu{background:var(--cream)}
+.menu-hd{text-align:center;margin-bottom:44px}
+.menu-search-wrap{max-width:400px;margin:0 auto 34px;position:relative}
+.menu-search{width:100%;padding:12px 18px 12px 42px;border-radius:99px;border:1.5px solid var(--latte);background:var(--warm);font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--espresso);outline:none;transition:border-color var(--t)}
+.menu-search:focus{border-color:var(--caramel)}
+.ms-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--tlight);pointer-events:none}
+.ms-clear{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:var(--latte);border:none;cursor:pointer;width:22px;height:22px;border-radius:50%;font-size:.7rem;display:none;align-items:center;justify-content:center;color:var(--tmid);transition:background var(--t)}
+.ms-clear:hover{background:var(--caramel);color:#fff}
+.ms-clear.show{display:flex}
+.no-res{text-align:center;padding:50px;color:var(--tlight);display:none}
+.no-res span{font-size:2.2rem;display:block;margin-bottom:10px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.tab-btn{padding:9px 26px;border-radius:99px;border:1.5px solid var(--latte);background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.06em;color:var(--tmid);transition:all var(--t)}
+.tab-btn.active,.tab-btn:hover{background:var(--espresso);border-color:var(--espresso);color:var(--cream)}
+.mcat{display:none}
+.mcat.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+.mcard{background:var(--warm);border-radius:var(--r);overflow:hidden;box-shadow:var(--s1);transition:transform var(--t),box-shadow var(--t);cursor:pointer;animation:fadeUp .55s both}
+.mcard:nth-child(2){animation-delay:.1s}.mcard:nth-child(3){animation-delay:.2s}.mcard:nth-child(4){animation-delay:.3s}
+.mcard:hover{transform:translateY(-6px);box-shadow:var(--s2)}
+.mcard-imgwrap{overflow:hidden;height:200px;position:relative}
+.mcard-img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.mcard:hover .mcard-img{transform:scale(1.07)}
+.mcard-badge{position:absolute;top:11px;left:11px;background:var(--espresso);color:var(--cream);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.mcard-body{padding:17px 19px 21px}
+.mcard-tag{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--caramel);margin-bottom:5px}
+.mcard-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;margin-bottom:5px}
+.mcard-desc{font-size:.8rem;color:var(--tlight);line-height:1.58;margin-bottom:13px}
+.mcard-foot{display:flex;align-items:center;justify-content:space-between}
+.mcard-price{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--roast)}
+.mcard-add{width:35px;height:35px;border-radius:50%;background:var(--espresso);color:var(--cream);border:none;cursor:pointer;font-size:1.15rem;display:flex;align-items:center;justify-content:center;transition:background var(--t),transform var(--t)}
+.mcard-add:hover{background:var(--caramel);transform:rotate(90deg) scale(1.1)}
+.mcard.hidden{display:none!important}
+
+/* ── PHOTO COLLAGE ── */
+#photos{background:var(--cream);padding:0 6% 60px}
+.photo-grid-main{display:grid;grid-template-columns:1.6fr 1fr .85fr;gap:13px;height:420px;margin-bottom:13px}
+.pgm-left,.pgm-mid,.pgm-right{border-radius:18px;overflow:hidden;cursor:pointer;position:relative}
+.pgm-mid{display:grid;grid-template-rows:1fr 1fr;gap:13px}
+.pgm-item{border-radius:18px;overflow:hidden;cursor:pointer;position:relative}
+.pg-img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pgm-left:hover .pg-img,.pgm-right:hover .pg-img,.pgm-item:hover .pg-img{transform:scale(1.06)}
+.pg-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,16,8,.65) 0%,transparent 55%);display:flex;align-items:flex-end;padding:18px 20px}
+.pg-label{font-family:'Cormorant Garamond',serif;font-size:1rem;color:#fff;font-style:italic}
+.photo-grid-thumb{display:flex;gap:13px;height:150px}
+.pgt-item{flex:1;border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
+.pgt-item img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.pgt-item:hover img{transform:scale(1.07)}
+.pgt-more{position:absolute;inset:0;background:rgba(26,16,8,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
+
+/* ── ABOUT ── */
+#about{background:var(--warm)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.about-imgs{position:relative}
+.about-main{width:100%;border-radius:var(--r);aspect-ratio:4/5;object-fit:cover;box-shadow:var(--s3)}
+.about-chip{position:absolute;bottom:-18px;right:-18px;background:var(--caramel);color:var(--warm);padding:18px 24px;border-radius:13px;box-shadow:var(--s2);text-align:center}
+.about-chip strong{display:block;font-family:'Cormorant Garamond',serif;font-size:2.1rem;font-weight:600;line-height:1}
+.about-chip span{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.about-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.about-mini img{width:100%;height:105px;object-fit:cover;border-radius:10px;transition:transform .4s}
+.about-mini img:hover{transform:scale(1.04)}
+.about-text{display:flex;flex-direction:column;gap:17px}
+.about-text p{font-size:.96rem;color:var(--tmid);line-height:1.85;font-weight:300}
+.about-stats{display:flex;gap:28px;margin-top:4px}
+.stat-n{display:block;font-family:'Cormorant Garamond',serif;font-size:2.3rem;font-weight:500;color:var(--espresso)}
+.stat-l{font-size:.73rem;color:var(--tlight);letter-spacing:.06em;text-transform:uppercase}
+.about-ctas{display:flex;gap:11px;flex-wrap:wrap;margin-top:6px}
+.btn-dark{display:inline-flex;align-items:center;gap:7px;background:var(--espresso);color:var(--cream);padding:12px 26px;border-radius:99px;font-size:.85rem;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background var(--t),transform var(--t)}
+.btn-dark:hover{background:var(--caramel);transform:translateY(-2px)}
+.btn-outline{display:inline-flex;align-items:center;border:1.5px solid var(--caramel);color:var(--caramel);padding:11px 24px;border-radius:99px;font-size:.85rem;font-weight:500;cursor:pointer;background:none;font-family:'DM Sans',sans-serif;transition:background var(--t),color var(--t),transform var(--t)}
+.btn-outline:hover{background:var(--caramel);color:var(--warm);transform:translateY(-2px)}
+
+/* ── GALLERY STRIP ── */
+#gallery{overflow:hidden;background:var(--espresso);padding:0}
+.gstrip{display:flex;height:320px}
+.gitem{flex:1;overflow:hidden;position:relative;cursor:pointer}
+.gitem img{width:100%;height:100%;object-fit:cover;transition:transform .55s,filter .4s}
+.gitem:hover img{transform:scale(1.08);filter:brightness(1.1)}
+.gitem::after{content:attr(data-lbl);position:absolute;bottom:0;left:0;right:0;padding:13px;background:linear-gradient(transparent,rgba(26,16,8,.72));color:rgba(247,240,230,.88);font-size:.71rem;letter-spacing:.13em;text-transform:uppercase;opacity:0;transition:opacity .3s}
+.gitem:hover::after{opacity:1}
+
+/* ── EVENTS ── */
+#events{background:var(--warm)}
+.events-hd{margin-bottom:48px}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+.ev-card{border-radius:var(--r);overflow:hidden;box-shadow:var(--s1);cursor:pointer;transition:transform var(--t),box-shadow var(--t)}
+.ev-card:hover{transform:translateY(-5px);box-shadow:var(--s2)}
+.ev-imgwrap{height:210px;overflow:hidden;position:relative}
+.ev-img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.ev-card:hover .ev-img{transform:scale(1.06)}
+.ev-date{position:absolute;top:13px;left:13px;background:var(--espresso);color:var(--cream);padding:7px 13px;border-radius:9px;text-align:center;line-height:1.2}
+.ev-date strong{display:block;font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:500}
+.ev-date span{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.ev-tag{position:absolute;top:13px;right:13px;background:var(--caramel);color:#fff;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:99px}
+.ev-body{padding:20px 22px 24px;background:var(--warm)}
+.ev-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:500;margin-bottom:6px}
+.ev-desc{font-size:.82rem;color:var(--tlight);line-height:1.62;margin-bottom:14px}
+.ev-foot{display:flex;align-items:center;justify-content:space-between}
+.ev-price{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--roast)}
+.ev-book{padding:8px 18px;border-radius:99px;border:none;cursor:pointer;background:var(--espresso);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;transition:background var(--t)}
+.ev-book:hover{background:var(--caramel)}
+
+/* ── TESTIMONIALS ── */
+#testimonials{background:var(--espresso)}
+#testimonials .stag{color:var(--gold)}
+#testimonials .stitle{color:var(--cream)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;margin-top:48px}
+.tcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:30px 26px;transition:background var(--t),transform var(--t)}
+.tcard:hover{background:rgba(255,255,255,.11);transform:translateY(-4px)}
+.tstars{color:var(--gold);font-size:.95rem;letter-spacing:2px;margin-bottom:15px}
+.tquote{font-family:'Cormorant Garamond',serif;font-size:1.08rem;font-style:italic;color:rgba(247,240,230,.9);line-height:1.75;margin-bottom:20px}
+.tauthor{display:flex;align-items:center;gap:12px}
+.tavatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,162,90,.4);object-position:top}
+.tname{font-weight:500;color:var(--cream);font-size:.87rem}
+.thandle{font-size:.73rem;color:var(--gold)}
+
+/* ── LOYALTY ── */
+#loyalty{background:var(--espresso);padding:88px 6%}
+#loyalty .stag{color:var(--gold)}
+#loyalty .stitle{color:var(--cream);margin-bottom:44px}
+.loyalty-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;margin-bottom:44px}
+.lcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:28px 24px;transition:background var(--t),transform var(--t)}
+.lcard:hover{background:rgba(255,255,255,.11);transform:translateY(-4px)}
+.lcard-ico{font-size:1.9rem;margin-bottom:12px}
+.lcard-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:500;color:var(--cream);margin-bottom:7px}
+.lcard-desc{font-size:.82rem;color:rgba(247,240,230,.52);line-height:1.68}
+.loyalty-cta{text-align:center}
+.lbar-wrap{max-width:420px;margin:0 auto 10px;background:rgba(255,255,255,.1);border-radius:99px;height:7px;overflow:hidden}
+.lbar-fill{height:100%;background:linear-gradient(90deg,var(--caramel),var(--gold));border-radius:99px;width:0;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.lbar-labels{display:flex;justify-content:space-between;max-width:420px;margin:0 auto 8px;font-size:.72rem;color:rgba(247,240,230,.4)}
+.lbar-note{color:rgba(247,240,230,.38);font-size:.75rem;margin-bottom:26px}
+
+/* ── NEWSLETTER ── */
+#newsletter{background:linear-gradient(135deg,var(--caramel),var(--roast));padding:76px 6%;text-align:center}
+.nl-inner{max-width:540px;margin:0 auto}
+.nl-ico{font-size:2.3rem;margin-bottom:13px}
+#newsletter .stag{color:rgba(253,250,245,.7)}
+#newsletter .stitle{color:var(--warm);margin-bottom:11px}
+.nl-sub{color:rgba(253,250,245,.75);font-size:.93rem;line-height:1.7;margin-bottom:32px}
+.nl-form{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.nl-inp{flex:1;min-width:210px;padding:14px 20px;border-radius:99px;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.88rem;background:rgba(255,255,255,.94);color:var(--espresso)}
+.nl-inp:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.nl-inp::placeholder{color:var(--tlight)}
+.nl-btn{padding:14px 28px;border-radius:99px;border:none;cursor:pointer;background:var(--espresso);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.86rem;font-weight:500;transition:background var(--t),transform var(--t)}
+.nl-btn:hover{background:#0d0804;transform:translateY(-2px)}
+.nl-msg{margin-top:13px;font-size:.83rem;color:rgba(253,250,245,.83);min-height:18px}
+.nl-msg.err{color:#ffbaba}.nl-msg.ok{color:#b9f0d0}
+
+/* ── CONTACT ── */
+#contact{background:var(--cream)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:64px;align-items:start}
+.contact-info{display:flex;flex-direction:column;gap:22px}
+.citem{display:flex;gap:15px;align-items:flex-start}
+.cico{width:42px;height:42px;border-radius:11px;background:var(--warm);box-shadow:var(--s1);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.clbl{font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;color:var(--caramel);margin-bottom:3px}
+.cval{font-size:.9rem;color:var(--espresso);line-height:1.6;font-weight:300}
+.socials{display:flex;gap:10px;margin-top:4px}
+.soc{width:42px;height:42px;border-radius:50%;background:var(--warm);border:1.5px solid var(--latte);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:background var(--t),border-color var(--t),transform var(--t)}
+.soc:hover{background:var(--caramel);border-color:var(--caramel);transform:translateY(-3px)}
+.mapbox{border-radius:var(--r);overflow:hidden;box-shadow:var(--s2);height:360px}
+.mapbox iframe{width:100%;height:100%;border:none}
+
+/* Contact form */
+.cf-card{background:var(--warm);border-radius:var(--r);padding:28px;box-shadow:var(--s2);margin-top:48px}
+.cf-title{font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:400;margin-bottom:5px}
+.cf-sub{font-size:.84rem;color:var(--tlight);margin-bottom:20px}
+.cf-subjects{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cf-sbtn{padding:7px 16px;border-radius:99px;border:1.5px solid var(--latte);background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.78rem;color:var(--tmid);transition:all var(--t)}
+.cf-sbtn.active,.cf-sbtn:hover{border-color:var(--caramel);background:rgba(192,125,58,.1);color:var(--roast)}
+.cf-success{display:none;text-align:center;padding:28px;animation:fadeUp .4s}
+.cf-success.show{display:block}
+.cf-success-ico{font-size:2.6rem;margin-bottom:10px}
+
+/* ── INSTAGRAM ── */
+#instagram{background:var(--espresso);padding:65px 6% 0}
+.ig-hd{text-align:center;margin-bottom:32px}
+.ig-hd .stag{color:var(--gold)}
+.ig-hd .stitle{color:var(--cream)}
+.ig-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.ig-post{aspect-ratio:1;overflow:hidden;position:relative;cursor:pointer}
+.ig-post img{width:100%;height:100%;object-fit:cover;transition:transform .4s,filter .4s}
+.ig-post:hover img{transform:scale(1.09);filter:brightness(1.1)}
+.ig-post-ov{position:absolute;inset:0;background:rgba(26,16,8,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity .3s}
+.ig-post:hover .ig-post-ov{opacity:1}
+.ig-likes{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:500;color:#fff}
+.ig-view{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.ig-follow-bar{padding:18px;text-align:center;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.07);margin-top:3px}
+.ig-follow-bar p{font-size:.83rem;color:rgba(247,240,230,.58)}
+.ig-follow-bar strong{color:var(--cream)}
+.ig-fbtn{padding:10px 26px;border-radius:99px;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;transition:transform var(--t)}
+.ig-fbtn:hover{transform:translateY(-2px)}
+
+/* ── FOOTER ── */
+.ft-strip{display:flex;height:170px;overflow:hidden}
+.ft-strip-item{flex:1;overflow:hidden;cursor:pointer;filter:grayscale(.5) brightness(.62);transition:filter .4s,flex .4s}
+.ft-strip-item:hover{flex:2;filter:grayscale(0) brightness(.82)}
+.ft-strip-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.ft-strip-item:hover img{transform:scale(1.06)}
+footer{background:var(--espresso);padding:50px 6% 26px}
+.ft-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:42px;padding-bottom:42px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ft-brand{display:flex;flex-direction:column;gap:14px}
+.ft-logo{display:flex;align-items:center;gap:9px;font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--warm);cursor:pointer}
+.ft-logo-ico{width:32px;height:32px;border-radius:50%;background:var(--caramel);display:flex;align-items:center;justify-content:center;font-size:15px}
+.ft-desc{font-size:.8rem;color:rgba(247,240,230,.42);line-height:1.75;font-weight:300}
+.ft-col h4{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:15px;font-weight:500}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ft-col ul a{font-size:.83rem;color:rgba(247,240,230,.46);transition:color var(--t);cursor:pointer}
+.ft-col ul a:hover{color:var(--cream)}
+.ft-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;flex-wrap:wrap;gap:10px}
+.ft-copy{font-size:.76rem;color:rgba(247,240,230,.26)}
+.ft-copy a{color:var(--caramel);cursor:pointer}
+.ft-made{font-size:.76rem;color:rgba(247,240,230,.18)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shimmer{background:linear-gradient(90deg,var(--latte) 0%,var(--cream) 50%,var(--latte) 100%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .about-grid{grid-template-columns:1fr;gap:44px}
+  .about-main{aspect-ratio:16/9}.about-chip{right:0}
+  .contact-grid{grid-template-columns:1fr;gap:40px}
+  .ft-top{grid-template-columns:1fr 1fr;gap:30px}
+  .gstrip{height:210px}
+  .ig-grid{grid-template-columns:repeat(3,1fr)}
+  nav{top:32px}
+  .hfloats{display:none}
+  .photo-grid-main{grid-template-columns:1fr 1fr;height:auto}
+  .pgm-right{display:none}
+}
+@media(max-width:600px){
+  section{padding:65px 5%}
+  .gstrip{flex-direction:column;height:auto}
+  .gitem{height:150px;flex:none}
+  .ft-top{grid-template-columns:1fr}
+  .ft-bottom{flex-direction:column;text-align:center}
+  .frow{grid-template-columns:1fr}
+  .hbtns{flex-direction:column;align-items:center}
+  .photo-grid-main{grid-template-columns:1fr;height:auto}
+  .pgm-mid{display:none}
+  .photo-grid-thumb{display:none}
+  .ig-grid{grid-template-columns:repeat(3,1fr)}
+  nav{top:32px}
+  .events-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="pre"><div class="pre-logo">Brew <span>Haven</span></div><div class="pre-bar"><div class="pre-fill"></div></div></div>
+<div id="prog"></div>
+
+<!-- FLOATING BTNS -->
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+<a id="waBtn" href="https://wa.me/919820012345?text=Hi%20Brew%20Haven!%20I%27d%20like%20to%20know%20more." target="_blank" aria-label="WhatsApp">💬</a>
+<button id="cartBtn" onclick="toggleCart()" aria-label="Cart">🛒<div id="cartCount"></div></button>
+<div id="overlay" onclick="closeAll()"></div>
+
+<!-- CART DRAWER -->
+<div id="cartDrawer">
+  <div class="cart-hd"><h3>Your Order ☕</h3><button onclick="toggleCart()">✕</button></div>
+  <div class="cart-body" id="cartBody"><div class="cart-empty"><span>☕</span>Your cart is empty!<br><small>Add something delicious</small></div></div>
+  <div class="cart-ft" id="cartFt" style="display:none">
+    <div class="cart-total"><span>Subtotal</span><span id="cartTot">₹0</span></div>
+    <button class="cart-co" onclick="openCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="modal" id="itemModal">
+  <div class="mwrap"><div class="mbox">
+    <img src="" alt="" class="mimg" id="mImg"/>
+    <div class="mbody">
+      <div class="mtag" id="mTag"></div>
+      <div class="mname" id="mName"></div>
+      <div class="mdesc" id="mDesc"></div>
+      <div class="mfoot"><div class="mprice" id="mPrice"></div><button class="madd" id="mAddBtn">Add to Order</button></div>
+    </div>
+  </div><button class="mx" onclick="closeModal('itemModal')">✕</button></div>
+</div>
+
+<!-- RESERVE MODAL -->
+<div class="modal" id="reserveModal">
+  <div class="mwrap"><div class="mbox"><div class="fbody">
+    <h3>Reserve a Spot ☕</h3>
+    <p class="fsub">Book your table — walk-ins always welcome too.</p>
+    <div class="frow">
+      <div class="fg" style="margin-bottom:0"><label>Full Name *</label><input type="text" class="fi" id="rName" placeholder="Priya Mehta"/></div>
+      <div class="fg" style="margin-bottom:0"><label>Phone *</label><input type="tel" class="fi" id="rPhone" placeholder="+91 98200 00000"/></div>
+    </div>
+    <div class="frow" style="margin-top:13px">
+      <div class="fg" style="margin-bottom:0"><label>Date *</label><input type="date" class="fi" id="rDate"/></div>
+      <div class="fg" style="margin-bottom:0"><label>Time *</label><input type="time" class="fi" id="rTime" value="11:00"/></div>
+    </div>
+    <div class="frow" style="margin-top:13px">
+      <div class="fg" style="margin-bottom:0"><label>Guests</label>
+        <select class="fi" id="rGuests"><option>1 person</option><option selected>2 people</option><option>3 people</option><option>4 people</option><option>5+ people</option></select>
+      </div>
+      <div class="fg" style="margin-bottom:0"><label>Location</label>
+        <select class="fi" id="rLoc"><option>Bandra West</option><option>Lower Parel</option><option>Juhu</option></select>
+      </div>
+    </div>
+    <div class="fg" style="margin-top:13px"><label>Special Requests</label>
+      <textarea class="fi" id="rNote" rows="2" placeholder="Window seat, birthday…" style="resize:none"></textarea>
+    </div>
+    <button class="fsub-btn" onclick="submitReserve()">Confirm Reservation</button>
+  </div></div><button class="mx dk" onclick="closeModal('reserveModal')">✕</button></div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal">
+  <div class="mwrap"><div class="mbox"><div class="fbody">
+    <h3>Complete Your Order 🎉</h3>
+    <p class="fsub">We'll confirm via WhatsApp within 5 minutes.</p>
+    <div class="frow">
+      <div class="fg" style="margin-bottom:0"><label>Name *</label><input type="text" class="fi" id="coName" placeholder="Your name"/></div>
+      <div class="fg" style="margin-bottom:0"><label>WhatsApp *</label><input type="tel" class="fi" id="coPhone" placeholder="+91 98200 00000"/></div>
+    </div>
+    <div class="fg" style="margin-top:13px"><label>Order Type</label>
+      <select class="fi" id="coType"><option>Dine In</option><option>Takeaway</option><option>Delivery</option></select>
+    </div>
+    <div style="background:var(--cream);border-radius:11px;padding:13px 15px;margin:13px 0;font-size:.83rem;color:var(--tmid);line-height:1.9" id="coPreview"></div>
+    <button class="fsub-btn" onclick="placeOrder()">Place Order →</button>
+  </div></div><button class="mx dk" onclick="closeModal('checkoutModal')">✕</button></div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="modal" id="evModal">
+  <div class="mwrap"><div class="mbox">
+    <img src="" alt="" class="mimg" id="evImg"/>
+    <div class="mbody">
+      <div class="mtag" id="evTag"></div>
+      <div class="mname" id="evTitle"></div>
+      <div class="mdesc" id="evDesc"></div>
+      <p style="font-size:.8rem;color:var(--tlight);margin-bottom:16px" id="evPriceInfo"></p>
+      <div class="frow">
+        <div class="fg" style="margin-bottom:0"><label>Name *</label><input type="text" class="fi" id="evName" placeholder="Your name"/></div>
+        <div class="fg" style="margin-bottom:0"><label>Phone *</label><input type="tel" class="fi" id="evPhone" placeholder="+91 98200 00000"/></div>
+      </div>
+      <div class="fg" style="margin-top:13px"><label>Tickets</label>
+        <select class="fi" id="evTickets"><option>1 ticket</option><option selected>2 tickets</option><option>3 tickets</option><option>4+ tickets</option></select>
+      </div>
+      <button class="fsub-btn" onclick="bookEvent()">Confirm Booking →</button>
+    </div>
+  </div><button class="mx" onclick="closeModal('evModal')">✕</button></div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lb" onclick="closeLb(event)" style="position:fixed;inset:0;z-index:5000;background:rgba(8,4,2,.94);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:16px">
+  <button onclick="lbNav(-1);event.stopPropagation()" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);color:#fff;border:none;cursor:pointer;width:46px;height:46px;border-radius:50%;font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:background .3s" onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.12)'">‹</button>
+  <img id="lbImg" src="" alt="" style="max-width:92vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 16px 60px rgba(0,0,0,.6);transition:opacity .18s"/>
+  <button onclick="lbNav(1);event.stopPropagation()" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);color:#fff;border:none;cursor:pointer;width:46px;height:46px;border-radius:50%;font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:background .3s" onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.12)'">›</button>
+  <button onclick="closeLb(null,true)" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,.12);color:#fff;border:none;cursor:pointer;width:38px;height:38px;border-radius:50%;font-size:1rem;display:flex;align-items:center;justify-content:center">✕</button>
+  <div id="lbCap" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(247,240,230,.55);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap"></div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ti">☕ Today's Special: Kashmiri Saffron Latte <span class="td">●</span></span>
+    <span class="ti">✦ Free cold brew with any dessert — weekends only <span class="td">●</span></span>
+    <span class="ti">🎵 Jazz Night every Friday at 7 PM — Book now <span class="td">●</span></span>
+    <span class="ti">🌟 Join Brew Haven Rewards — Free to join <span class="td">●</span></span>
+    <span class="ti">☕ Today's Special: Kashmiri Saffron Latte <span class="td">●</span></span>
+    <span class="ti">✦ Free cold brew with any dessert — weekends only <span class="td">●</span></span>
+    <span class="ti">🎵 Jazz Night every Friday at 7 PM — Book now <span class="td">●</span></span>
+    <span class="ti">🌟 Join Brew Haven Rewards — Free to join <span class="td">●</span></span>
+  </div>
+</div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="nav-logo-ico">☕</div>
+    <span class="nav-logo-txt">Brew Haven</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a onclick="openModal('reserveModal')" class="nav-cta">Reserve a Spot</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMobile()"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mob-menu" id="mobMenu">
+  <a href="#hero"    onclick="closeMobile()">Home</a>
+  <a href="#menu"    onclick="closeMobile()">Menu</a>
+  <a href="#events"  onclick="closeMobile()">Events</a>
+  <a href="#about"   onclick="closeMobile()">About</a>
+  <a href="#gallery" onclick="closeMobile()">Gallery</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+  <a onclick="closeMobile();openModal('reserveModal')" style="color:var(--caramel)">Reserve a Spot</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <!-- 5 REAL interior/cafe photos as slideshow -->
+  <div class="hslide active" style="background-image:url('p_interior.jpg')"></div>
+  <div class="hslide" style="background-image:url('p_machine.jpg')"></div>
+  <div class="hslide" style="background-image:url('p_stickynotes.jpg')"></div>
+  <div class="hslide" style="background-image:url('p_quotwall.jpg')"></div>
+  <div class="hslide" style="background-image:url('p_counter.jpg')"></div>
+  <div class="hovl"></div>
+
+  <!-- Floating drink/food photos -->
+  <div class="hfloats">
+    <div class="hfc hfc1"><img src="p_cappuccino.jpg" alt="Cappuccino"/></div>
+    <div class="hfc hfc2"><img src="p_tiramisu.jpg" alt="Tiramisu"/></div>
+    <div class="hfc hfc3"><img src="p_saffronlatte.jpg" alt="Saffron Latte"/></div>
+  </div>
+
+  <div class="hcontent">
+    <div class="hpill"><span>✦</span> Est. 2019 · Bandra · Lower Parel · Juhu <span>✦</span></div>
+    <h1 class="hh1">Where Every Sip<br>Feels Like <em>Home</em></h1>
+    <p class="hp">Handcrafted brews, sun-drenched corners, and a warmth you'll want to return to — every single day.</p>
+    <div class="hbtns">
+      <a href="#menu" class="btn-pri">☕ View Our Menu</a>
+      <button class="btn-out" onclick="openModal('reserveModal')">Reserve a Spot</button>
+    </div>
+  </div>
+
+  <div class="hdots">
+    <button class="hdot active" onclick="goSlide(0)"></button>
+    <button class="hdot" onclick="goSlide(1)"></button>
+    <button class="hdot" onclick="goSlide(2)"></button>
+    <button class="hdot" onclick="goSlide(3)"></button>
+    <button class="hdot" onclick="goSlide(4)"></button>
+  </div>
+  <div class="hscroll"><div class="hscroll-line"></div><span>Scroll</span></div>
+</section>
+
+<!-- ═══ PRESS ═══ -->
+<div id="press">
+  <div class="press-lbl">As featured in</div>
+  <div class="press-row">
+    <div class="press-item"><div class="press-pub">Condé Nast Traveller</div><div class="press-stars">★★★★★</div><div class="press-q">"Mumbai's most beautiful café"</div></div>
+    <div class="press-item"><div class="press-pub">Time Out Mumbai</div><div class="press-stars">★★★★★</div><div class="press-q">"Best Specialty Coffee 2024"</div></div>
+    <div class="press-item"><div class="press-pub">Forbes India</div><div class="press-stars">★★★★½</div><div class="press-q">"Top 10 cafés of India"</div></div>
+    <div class="press-item"><div class="press-pub">Vogue India</div><div class="press-stars">★★★★★</div><div class="press-q">"Gets everything right"</div></div>
+    <div class="press-item"><div class="press-pub">Hindustan Times</div><div class="press-stars">★★★★★</div><div class="press-q">"A sanctuary in the city"</div></div>
+  </div>
+</div>
+
+<!-- ═══ MENU ═══ -->
+<section id="menu">
+  <div class="menu-hd">
+    <div class="stag">Our Offerings</div>
+    <h2 class="stitle reveal">Crafted with <em>Intention</em></h2>
+    <p class="reveal" style="color:var(--tlight);font-size:.86rem;margin-top:9px;font-weight:300">Tap any card to learn more · Press + to add to your order</p>
+  </div>
+  <div class="menu-search-wrap">
+    <span class="ms-icon">🔍</span>
+    <input type="text" class="menu-search" id="menuSearch" placeholder="Search coffees, desserts…" oninput="filterMenu(this)"/>
+    <button class="ms-clear" id="msClear" onclick="clearSearch()" aria-label="Clear">✕</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('coffee',this)">☕ Coffees</button>
+    <button class="tab-btn" onclick="showTab('desserts',this)">🍰 Desserts</button>
+    <button class="tab-btn" onclick="showTab('specials',this)">✦ Specials</button>
+  </div>
+  <div class="no-res" id="noRes"><span>🔍</span>No results found</div>
+
+  <!-- COFFEES — real coffee photos -->
+  <div class="mcat active" id="tab-coffee">
+    <div class="mcard" onclick="openItem(this)" data-name="Velvet Cappuccino" data-tag="Bestseller" data-price="260" data-desc="Double espresso, micro-foamed oat milk poured with latte art, dusted with Belgian dark cocoa. Our most-loved drink — for very good reason." data-img="p_cappuccino.jpg">
+      <div class="mcard-imgwrap"><img src="p_cappuccino.jpg" alt="Velvet Cappuccino" class="mcard-img"/><div class="mcard-badge" style="background:var(--caramel)">Bestseller</div></div>
+      <div class="mcard-body"><div class="mcard-tag">Double Shot · Oat Milk</div><div class="mcard-name">Velvet Cappuccino</div><div class="mcard-desc">Micro-foamed oat milk, Belgian dark cocoa, latte art.</div><div class="mcard-foot"><span class="mcard-price">₹260</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Kashmiri Saffron Latte" data-tag="Seasonal" data-price="320" data-desc="Espresso meets Kashmiri saffron, cardamom and steamed whole milk in a beautifully layered glass. Inspired by traditional Kahwa — reimagined for the modern palate." data-img="p_saffronlatte.jpg">
+      <div class="mcard-imgwrap"><img src="p_saffronlatte.jpg" alt="Saffron Latte" class="mcard-img"/><div class="mcard-badge" style="background:#8B6914">Today's Special</div></div>
+      <div class="mcard-body"><div class="mcard-tag">Kashmiri Saffron · Cardamom</div><div class="mcard-name">Kashmiri Saffron Latte</div><div class="mcard-desc">Espresso, local saffron, cardamom, steamed whole milk.</div><div class="mcard-foot"><span class="mcard-price">₹320</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Midnight Cold Brew" data-tag="Cold Brew" data-price="295" data-desc="Steeped 20 hours in cold filtered water, served over crystal ice. Smooth, bold, and dangerously drinkable. A Brew Haven signature." data-img="p_coldbrew.jpg">
+      <div class="mcard-imgwrap"><img src="p_coldbrew.jpg" alt="Cold Brew" class="mcard-img"/></div>
+      <div class="mcard-body"><div class="mcard-tag">20-Hour Steep · Crystal Ice</div><div class="mcard-name">Midnight Cold Brew</div><div class="mcard-desc">20-hour cold steep. Smooth, bold, dangerously drinkable.</div><div class="mcard-foot"><span class="mcard-price">₹295</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Rose & Cardamom Latte" data-tag="Limited" data-price="300" data-desc="Our Valentine's Day creation that became a permanent favourite. Espresso with house rose syrup, cardamom, and creamy steamed milk. Fragrant, pink, and romantic." data-img="p_pinklatte.jpg">
+      <div class="mcard-imgwrap"><img src="p_pinklatte.jpg" alt="Rose Latte" class="mcard-img"/><div class="mcard-badge" style="background:#8b1a4a">Limited</div></div>
+      <div class="mcard-body"><div class="mcard-tag">House Rose Syrup · Cardamom</div><div class="mcard-name">Rose &amp; Cardamom Latte</div><div class="mcard-desc">Espresso, rose syrup, cardamom, steamed milk. Fragrant &amp; romantic.</div><div class="mcard-foot"><span class="mcard-price">₹300</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- DESSERTS — real dessert photos -->
+  <div class="mcat" id="tab-desserts">
+    <div class="mcard" onclick="openItem(this)" data-name="Dark Noir Cake" data-tag="Chef's Pick" data-price="340" data-desc="Rich chocolate cake with molten chocolate ganache poured tableside. Our most photographed dish. Made fresh daily by our pastry chef." data-img="p_choccake.jpg">
+      <div class="mcard-imgwrap"><img src="p_choccake.jpg" alt="Dark Noir Cake" class="mcard-img"/><div class="mcard-badge">Chef's Pick</div></div>
+      <div class="mcard-body"><div class="mcard-tag">Molten Ganache · Daily Fresh</div><div class="mcard-name">Dark Noir Cake</div><div class="mcard-desc">Chocolate cake, molten ganache poured tableside. Unmissable.</div><div class="mcard-foot"><span class="mcard-price">₹340</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Brew Haven Tiramisu" data-tag="Italian Classic" data-price="310" data-desc="Espresso-soaked ladyfingers layered with mascarpone cream, dusted with premium cocoa. Made fresh every morning in individual servings." data-img="p_tiramisu.jpg">
+      <div class="mcard-imgwrap"><img src="p_tiramisu.jpg" alt="Tiramisu" class="mcard-img"/></div>
+      <div class="mcard-body"><div class="mcard-tag">Espresso Soaked · Fresh Daily</div><div class="mcard-name">Brew Haven Tiramisu</div><div class="mcard-desc">Ladyfingers, mascarpone cream, premium cocoa. Fresh every morning.</div><div class="mcard-foot"><span class="mcard-price">₹310</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Blueberry Cheesecake" data-tag="Fan Favourite" data-price="290" data-desc="NY-style baked cheesecake with fresh berry compote. Creamy, tangy, and perfectly set. Available in multiple flavours — ask your server." data-img="p_cheeseslice.jpg">
+      <div class="mcard-imgwrap"><img src="p_cheeseslice.jpg" alt="Cheesecake" class="mcard-img"/></div>
+      <div class="mcard-body"><div class="mcard-tag">NY Style · Multiple Flavours</div><div class="mcard-name">Blueberry Cheesecake</div><div class="mcard-desc">Baked cheesecake, graham base, fresh berry compote.</div><div class="mcard-foot"><span class="mcard-price">₹290</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Strawberry Croissant" data-tag="Bakery" data-price="220" data-desc="Hand-laminated French butter croissant, split and filled with fresh cream and strawberries. Baked fresh every 4 hours." data-img="p_strawcroissant.jpg">
+      <div class="mcard-imgwrap"><img src="p_strawcroissant.jpg" alt="Strawberry Croissant" class="mcard-img"/><div class="mcard-badge" style="background:var(--roast)">Baked Fresh</div></div>
+      <div class="mcard-body"><div class="mcard-tag">French Butter · Fresh Strawberry</div><div class="mcard-name">Strawberry Croissant</div><div class="mcard-desc">Butter laminated croissant, cream, fresh strawberries. Every 4 hours.</div><div class="mcard-foot"><span class="mcard-price">₹220</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- SPECIALS -->
+  <div class="mcat" id="tab-specials">
+    <div class="mcard" onclick="openItem(this)" data-name="Matcha Latte" data-tag="Non-Coffee" data-price="280" data-desc="Ceremonial-grade Japanese matcha layered over cold coconut milk. Earthy, vibrant green, and beautifully photographed. A Brew Haven favourite." data-img="p_matcha.jpg">
+      <div class="mcard-imgwrap"><img src="p_matcha.jpg" alt="Matcha" class="mcard-img"/></div>
+      <div class="mcard-body"><div class="mcard-tag">Ceremonial Grade · Coconut Milk</div><div class="mcard-name">Matcha Latte</div><div class="mcard-desc">Ceremonial matcha, coconut milk. Earthy, vibrant, calming.</div><div class="mcard-foot"><span class="mcard-price">₹280</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Affogato Special" data-tag="Experience" data-price="320" data-desc="A double shot of hot espresso poured over house-made vanilla ice cream, topped with whipped cream. Best shared. Best photographed. Best tasted." data-img="p_affogato.jpg">
+      <div class="mcard-imgwrap"><img src="p_affogato.jpg" alt="Affogato" class="mcard-img"/><div class="mcard-badge">Experience</div></div>
+      <div class="mcard-body"><div class="mcard-tag">Espresso · Vanilla Ice Cream</div><div class="mcard-name">Affogato Special</div><div class="mcard-desc">Espresso over ice cream, whipped cream. Best shared.</div><div class="mcard-foot"><span class="mcard-price">₹320</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Food Spread for Two" data-tag="Share Platter" data-price="599" data-desc="Curated platter for two: iced latte, hazelnut latte, pistachio croissant, churros with dipping sauce. Our most Instagrammed order." data-img="p_foodspread.jpg">
+      <div class="mcard-imgwrap"><img src="p_foodspread.jpg" alt="Food Spread" class="mcard-img"/><div class="mcard-badge" style="background:var(--caramel)">Most Popular</div></div>
+      <div class="mcard-body"><div class="mcard-tag">Share Platter · For Two</div><div class="mcard-name">Food Spread for Two</div><div class="mcard-desc">Iced latte, hazelnut latte, pistachio croissant, churros with sauce.</div><div class="mcard-foot"><span class="mcard-price">₹599</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+    <div class="mcard" onclick="openItem(this)" data-name="Cold Brew Bottle (Take Away)" data-tag="Retail" data-price="450" data-desc="Take our handcrafted cold brew home in a premium bottled format. Lasts 14 days refrigerated. Our most-requested retail product." data-img="p_coldbrewbottle.jpg">
+      <div class="mcard-imgwrap"><img src="p_coldbrewbottle.jpg" alt="Cold Brew Bottle" class="mcard-img"/></div>
+      <div class="mcard-body"><div class="mcard-tag">Take Away · 300ml</div><div class="mcard-name">Cold Brew Bottle</div><div class="mcard-desc">Premium bottled cold brew. 14 days refrigerated. Take the café home.</div><div class="mcard-foot"><span class="mcard-price">₹450</span><button class="mcard-add" onclick="event.stopPropagation();quickAdd(this)">+</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHOTO COLLAGE ═══ -->
+<div id="photos">
+  <div class="photo-grid-main">
+    <div class="pgm-left" onclick="openLb(0)">
+      <img src="p_interior.jpg" alt="Brew Haven interior" class="pg-img"/>
+      <div class="pg-overlay"><div><div style="font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:3px">Our Space</div><div class="pg-label">Where memories are made</div></div></div>
+    </div>
+    <div class="pgm-mid">
+      <div class="pgm-item" onclick="openLb(2)">
+        <img src="p_lattepouring.jpg" alt="Latte art" class="pg-img"/>
+        <div class="pg-overlay"><div class="pg-label">Crafted by hand</div></div>
+      </div>
+      <div class="pgm-item" onclick="openLb(4)">
+        <img src="p_beans.jpg" alt="Coffee beans" class="pg-img"/>
+        <div class="pg-overlay"><div class="pg-label">Single-origin beans</div></div>
+      </div>
+    </div>
+    <div class="pgm-right" onclick="openLb(1)">
+      <img src="p_barista.jpg" alt="Barista" class="pg-img"/>
+      <div class="pg-overlay"><div><div style="font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:3px">Our Team</div><div class="pg-label">Crafted every time</div></div></div>
+    </div>
+  </div>
+  <div class="photo-grid-thumb">
+    <div class="pgt-item" onclick="openLb(5)"><img src="p_foodspread.jpg" alt="Food spread"/></div>
+    <div class="pgt-item" onclick="openLb(6)"><img src="p_affogato.jpg" alt="Affogato"/></div>
+    <div class="pgt-item" onclick="openLb(3)"><img src="p_machine.jpg" alt="Espresso machine"/></div>
+    <div class="pgt-item" onclick="openLb(7)"><img src="p_menuboard.jpg" alt="Menu board"/></div>
+    <div class="pgt-item" onclick="openLb(0)">
+      <img src="p_workshop.jpg" alt="Workshop"/>
+      <div class="pgt-more">+12 More →</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-imgs reveal">
+      <img src="p_counter.jpg" alt="Brew Haven counter" class="about-main"/>
+      <div class="about-chip"><strong>5★</strong><span>Google Reviews</span></div>
+      <div class="about-mini">
+        <img src="p_lattepouring.jpg" alt="Barista pouring latte"/>
+        <img src="p_beans.jpg" alt="Coffee beans"/>
+        <img src="p_workshop.jpg" alt="Workshop"/>
+        <img src="p_cupping.jpg" alt="Cupping session"/>
+      </div>
+    </div>
+    <div class="about-text">
+      <div><div class="stag reveal">Our Story</div><h2 class="stitle reveal">Not Just a Café —<br>A <em>Ritual</em></h2></div>
+      <p class="reveal">Brew Haven was born from a simple belief: the best part of your day should happen over a cup of coffee. In 2019, we opened our first space in Mumbai's Bandra neighbourhood — not as a business, but as a sanctuary for anyone who needed a moment to breathe.</p>
+      <p class="reveal">Every bean we source is traceable. Every recipe is tested obsessively. Every corner of our café — from the quote on the wall to the wooden tables — is designed to slow you down and make you feel at home.</p>
+      <div class="about-stats reveal">
+        <div><span class="stat-n" data-target="12000" data-suffix="K+">0</span><span class="stat-l">Cups Monthly</span></div>
+        <div><span class="stat-n" data-target="8" data-suffix="">0</span><span class="stat-l">Origins Sourced</span></div>
+        <div><span class="stat-n" data-target="3" data-suffix="">0</span><span class="stat-l">Locations</span></div>
+      </div>
+      <div class="about-ctas reveal">
+        <a href="#menu" class="btn-dark">☕ Explore Menu</a>
+        <button class="btn-outline" onclick="openModal('reserveModal')">Reserve a Spot</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ GALLERY STRIP ═══ -->
+<div id="gallery">
+  <div class="gstrip">
+    <div class="gitem" data-lbl="Morning Light" onclick="openLb(0)"><img src="p_machine.jpg" alt="Machine"/></div>
+    <div class="gitem" data-lbl="Latte Art" onclick="openLb(2)"><img src="p_lattepouring.jpg" alt="Latte art"/></div>
+    <div class="gitem" data-lbl="The Vibe" onclick="openLb(3)"><img src="p_stickynotes.jpg" alt="Cafe vibe"/></div>
+    <div class="gitem" data-lbl="Our Space" onclick="openLb(6)"><img src="p_quotwall.jpg" alt="Quote wall"/></div>
+    <div class="gitem" data-lbl="Behind the Bar" onclick="openLb(1)"><img src="p_barista.jpg" alt="Barista"/></div>
+  </div>
+</div>
+
+<!-- ═══ EVENTS ═══ -->
+<section id="events">
+  <div class="events-hd">
+    <div class="stag reveal">What's On</div>
+    <h2 class="stitle reveal">Events &amp; <em>Experiences</em></h2>
+    <p class="reveal" style="color:var(--tlight);font-size:.86rem;margin-top:9px">Live music, workshops, cupping sessions &amp; more — every weekend at Brew Haven.</p>
+  </div>
+  <div class="events-grid">
+    <div class="ev-card reveal" onclick="openEvModal(this)" data-title="Jazz &amp; Cold Brew Evenings" data-tag="Live Music" data-desc="Every Friday from 7 PM — live jazz quartet, craft cold brew bar, and small plates. Reserve your table for the most relaxed evening in Mumbai." data-img="p_affogato.jpg" data-price="₹500 per person · includes one drink · Fridays 7 PM">
+      <div class="ev-imgwrap"><img src="p_affogato.jpg" alt="Jazz Night" class="ev-img"/><div class="ev-date"><strong>18</strong><span>APR</span></div><div class="ev-tag">Live Music</div></div>
+      <div class="ev-body"><div class="ev-title">Jazz &amp; Cold Brew Evenings</div><div class="ev-desc">Live jazz quartet, craft cold brew bar, and small plates. Every Friday at 7 PM.</div><div class="ev-foot"><span class="ev-price">₹500 / person</span><button class="ev-book">Book Tickets</button></div></div>
+    </div>
+    <div class="ev-card reveal rd1" onclick="openEvModal(this)" data-title="Latte Art Masterclass" data-tag="Workshop" data-desc="Learn rosettas, tulips and hearts from our head barista. 2-hour hands-on session. Includes practice coffee, materials and a signed certificate." data-img="p_lattepouring.jpg" data-price="₹1,200 per person · includes materials &amp; certificate · Saturdays 10 AM">
+      <div class="ev-imgwrap"><img src="p_lattepouring.jpg" alt="Latte Art" class="ev-img"/><div class="ev-date"><strong>20</strong><span>APR</span></div><div class="ev-tag" style="background:var(--roast)">Workshop</div></div>
+      <div class="ev-body"><div class="ev-title">Latte Art Masterclass</div><div class="ev-desc">2-hour hands-on session with our head barista. Certificate included. Max 8 seats.</div><div class="ev-foot"><span class="ev-price">₹1,200 / person</span><button class="ev-book">Book Tickets</button></div></div>
+    </div>
+    <div class="ev-card reveal rd2" onclick="openEvModal(this)" data-title="Single Origin Cupping Session" data-tag="Cupping" data-desc="A guided tasting journey across 5 origins. Led by our Q-grader. Learn to identify tasting notes, understand terroir, and find your favourite coffee." data-img="p_cupping.jpg" data-price="₹800 per person · includes tasting flight · Last Saturday monthly">
+      <div class="ev-imgwrap"><img src="p_cupping.jpg" alt="Cupping" class="ev-img"/><div class="ev-date"><strong>26</strong><span>APR</span></div><div class="ev-tag" style="background:#4a2c0a">Cupping</div></div>
+      <div class="ev-body"><div class="ev-title">Single Origin Cupping</div><div class="ev-desc">Guided tasting across 5 origins. Led by our Q-grader. Monthly sessions.</div><div class="ev-foot"><span class="ev-price">₹800 / person</span><button class="ev-book">Book Tickets</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="testimonials">
+  <div><div class="stag reveal">What People Say</div><h2 class="stitle reveal">Stories Over <em>Coffee</em></h2></div>
+  <div class="tgrid">
+    <div class="tcard reveal">
+      <div class="tstars">★★★★★</div>
+      <p class="tquote">"Brew Haven isn't just a café — it's the reason I moved my entire morning routine earlier. The cappuccino alone is worth the commute across the city."</p>
+      <div class="tauthor"><img src="p_kitchen.jpg" alt="Priya" class="tavatar"/><div><div class="tname">Priya Mehta</div><div class="thandle">@priya.explores · Architect</div></div></div>
+    </div>
+    <div class="tcard reveal rd1">
+      <div class="tstars">★★★★★</div>
+      <p class="tquote">"The cupping session changed how I think about coffee. The team knows their craft inside out. I've been back four times since."</p>
+      <div class="tauthor"><img src="p_barista.jpg" alt="Rohan" class="tavatar"/><div><div class="tname">Rohan Sharma</div><div class="thandle">@rohanworks · Founder</div></div></div>
+    </div>
+    <div class="tcard reveal rd2">
+      <div class="tstars">★★★★★</div>
+      <p class="tquote">"Every detail is thought through — the wooden tables, the quote wall, the playlist. It photographs like a dream. My feed has never looked better."</p>
+      <div class="tauthor"><img src="p_workshop.jpg" alt="Ananya" class="tavatar"/><div><div class="tname">Ananya Krishnan</div><div class="thandle">@ananya.lens · Photographer</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ LOYALTY ═══ -->
+<section id="loyalty">
+  <div><div class="stag reveal">Brew Haven Rewards</div><h2 class="stitle reveal">Sip More, <em>Earn More</em></h2></div>
+  <div class="loyalty-grid">
+    <div class="lcard reveal"><div class="lcard-ico">☕</div><div class="lcard-title">Earn Beans</div><div class="lcard-desc">1 Brew Bean per ₹50 spent. Never expires. Stack across all 3 locations.</div></div>
+    <div class="lcard reveal rd1"><div class="lcard-ico">🎁</div><div class="lcard-title">Redeem Rewards</div><div class="lcard-desc">50 Beans = free drink. 100 Beans = barista workshop session worth ₹1,200.</div></div>
+    <div class="lcard reveal rd2"><div class="lcard-ico">🌟</div><div class="lcard-title">Gold Status</div><div class="lcard-desc">200 Beans unlocks Gold — priority reservations, early menus, 15% off always.</div></div>
+    <div class="lcard reveal rd3"><div class="lcard-ico">🎂</div><div class="lcard-title">Birthday Treat</div><div class="lcard-desc">Register your birthday — complimentary drink + cake slice, every year on us.</div></div>
+  </div>
+  <div class="loyalty-cta reveal">
+    <div class="lbar-labels"><span>0 Beans</span><span>Gold at 200</span></div>
+    <div class="lbar-wrap"><div class="lbar-fill" id="loyaltyBar"></div></div>
+    <p class="lbar-note">Sample: 142 / 200 Beans — 58 more to Gold 🏅</p>
+    <button class="fsub-btn" style="max-width:280px;margin:0 auto" onclick="showToast('🌟 Sign up at the counter — it\'s free!')">Join Rewards — Free</button>
+  </div>
+</section>
+
+<!-- ═══ NEWSLETTER ═══ -->
+<section id="newsletter">
+  <div class="nl-inner">
+    <div class="nl-ico">✉️</div>
+    <div class="stag">Members Only</div>
+    <h2 class="stitle">Get <em>10% Off</em><br>Your First Order</h2>
+    <p class="nl-sub">Early access to seasonal menus, workshop drops, and a welcome discount — just for showing up.</p>
+    <div class="nl-form">
+      <input type="email" id="nlEmail" class="nl-inp" placeholder="your@email.com"/>
+      <button class="nl-btn" onclick="submitNL()">Claim Offer</button>
+    </div>
+    <p class="nl-msg" id="nlMsg"></p>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <div style="margin-bottom:44px"><div class="stag reveal">Find Us</div><h2 class="stitle reveal">Come Say <em>Hello</em></h2></div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="citem reveal"><div class="cico">📍</div><div><div class="clbl">Flagship</div><div class="cval">12, Chapel Road, Bandra West<br>Mumbai 400050</div></div></div>
+      <div class="citem reveal rd1"><div class="cico">🕐</div><div><div class="clbl">Hours</div><div class="cval">Mon–Fri: 7:30 AM – 10:00 PM<br>Sat–Sun: 8:00 AM – 11:00 PM</div></div></div>
+      <div class="citem reveal rd2"><div class="cico">📞</div><div><div class="clbl">Phone</div><div class="cval"><a href="tel:+919820012345">+91 98200 12345</a></div></div></div>
+      <div class="citem reveal rd3"><div class="cico">📧</div><div><div class="clbl">Email</div><div class="cval"><a href="mailto:hello@brewhaven.in">hello@brewhaven.in</a></div></div></div>
+      <div class="reveal">
+        <div class="clbl" style="margin-bottom:10px">Follow Us</div>
+        <div class="socials">
+          <button class="soc" onclick="window.open('https://instagram.com','_blank')">📸</button>
+          <button class="soc" onclick="window.open('https://facebook.com','_blank')">👤</button>
+          <a class="soc" href="https://wa.me/919820012345" target="_blank">💬</a>
+          <button class="soc" onclick="window.open('https://youtube.com','_blank')">▶</button>
+        </div>
+      </div>
+      <button class="btn-dark reveal" onclick="openModal('reserveModal')">📅 Book a Table</button>
+    </div>
+    <div class="mapbox reveal">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3771.5835688948737!2d72.82747747524666!3d19.060064682135095!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c8ffffff%3A0x0!2sBandra%20West%2C%20Mumbai%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1713000000000!5m2!1sen!2sin" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Brew Haven"></iframe>
+    </div>
+  </div>
+  <!-- Contact Form -->
+  <div class="cf-card reveal" id="cfCard">
+    <div id="cfInner">
+      <div class="cf-title">Send Us a Message</div>
+      <p class="cf-sub">Questions, feedback, catering, press — we reply within 24 hours.</p>
+      <div class="cf-subjects">
+        <button class="cf-sbtn active" onclick="selSubject(this)">General</button>
+        <button class="cf-sbtn" onclick="selSubject(this)">Catering</button>
+        <button class="cf-sbtn" onclick="selSubject(this)">Press &amp; Media</button>
+        <button class="cf-sbtn" onclick="selSubject(this)">Feedback</button>
+        <button class="cf-sbtn" onclick="selSubject(this)">Other</button>
+      </div>
+      <div class="frow">
+        <div class="fg" style="margin-bottom:0"><label>Name *</label><input type="text" class="fi" id="cfName" placeholder="Priya Mehta"/></div>
+        <div class="fg" style="margin-bottom:0"><label>Email *</label><input type="email" class="fi" id="cfEmail" placeholder="you@email.com"/></div>
+      </div>
+      <div class="fg" style="margin-top:13px"><label>Message *</label><textarea class="fi" id="cfMsg" rows="3" placeholder="How can we help?" style="resize:vertical"></textarea></div>
+      <button class="fsub-btn" onclick="submitCF()">Send Message ✉️</button>
+    </div>
+    <div class="cf-success" id="cfSuccess">
+      <div class="cf-success-ico">✉️</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:7px">Message sent!</div>
+      <p style="font-size:.85rem;color:var(--tlight)">Thank you! We'll reply within 24 hours.<br>Follow us <a onclick="window.open('https://instagram.com','_blank')" style="color:var(--caramel);cursor:pointer">@brewhaven.in</a></p>
+      <button onclick="resetCF()" style="margin-top:18px;padding:10px 24px;border-radius:99px;border:1.5px solid var(--latte);background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.83rem;color:var(--tlight)">Send Another</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INSTAGRAM ═══ -->
+<section id="instagram">
+  <div class="ig-hd">
+    <div class="stag">@brewhaven.in</div>
+    <h2 class="stitle">Life at <em>Brew Haven</em></h2>
+    <p style="color:rgba(247,240,230,.5);font-size:.84rem;margin-top:9px">Follow for daily specials, latte art &amp; behind-the-scenes.</p>
+  </div>
+  <div class="ig-grid">
+    <div class="ig-post" onclick="openLb(0)"><img src="p_machine.jpg" alt="ig1"/><div class="ig-post-ov"><div class="ig-likes">❤ 1.2K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(2)"><img src="p_lattepouring.jpg" alt="ig2"/><div class="ig-post-ov"><div class="ig-likes">❤ 2.4K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(5)"><img src="p_foodspread.jpg" alt="ig3"/><div class="ig-post-ov"><div class="ig-likes">❤ 3.2K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(7)"><img src="p_tiramisu.jpg" alt="ig4"/><div class="ig-post-ov"><div class="ig-likes">❤ 987</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(8)"><img src="p_choccake.jpg" alt="ig5"/><div class="ig-post-ov"><div class="ig-likes">❤ 1.6K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(9)"><img src="p_matcha.jpg" alt="ig6"/><div class="ig-post-ov"><div class="ig-likes">❤ 843</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(10)"><img src="p_saffronlatte.jpg" alt="ig7"/><div class="ig-post-ov"><div class="ig-likes">❤ 1.1K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(11)"><img src="p_coldbrew.jpg" alt="ig8"/><div class="ig-post-ov"><div class="ig-likes">❤ 779</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(3)"><img src="p_stickynotes.jpg" alt="ig9"/><div class="ig-post-ov"><div class="ig-likes">❤ 934</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(4)"><img src="p_quotwall.jpg" alt="ig10"/><div class="ig-post-ov"><div class="ig-likes">❤ 1.4K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(1)"><img src="p_barista.jpg" alt="ig11"/><div class="ig-post-ov"><div class="ig-likes">❤ 2.1K</div><div class="ig-view">View</div></div></div>
+    <div class="ig-post" onclick="openLb(6)"><img src="p_workshop.jpg" alt="ig12"/><div class="ig-post-ov"><div class="ig-likes">❤ 688</div><div class="ig-view">View</div></div></div>
+  </div>
+  <div class="ig-follow-bar">
+    <p>Join <strong>48.2K</strong> followers — daily specials &amp; behind-the-scenes</p>
+    <button class="ig-fbtn" onclick="window.open('https://instagram.com','_blank')">📸 Follow @brewhaven.in</button>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<div class="ft-strip">
+  <div class="ft-strip-item" onclick="openLb(0)"><img src="p_interior.jpg" alt="Interior"/></div>
+  <div class="ft-strip-item" onclick="openLb(2)"><img src="p_lattepouring.jpg" alt="Latte"/></div>
+  <div class="ft-strip-item" onclick="openLb(5)"><img src="p_foodspread.jpg" alt="Food"/></div>
+  <div class="ft-strip-item" onclick="openLb(1)"><img src="p_barista.jpg" alt="Barista"/></div>
+  <div class="ft-strip-item" onclick="openLb(4)"><img src="p_beans.jpg" alt="Beans"/></div>
+  <div class="ft-strip-item" onclick="openLb(8)"><img src="p_choccake.jpg" alt="Cake"/></div>
+</div>
+<footer>
+  <div class="ft-top">
+    <div class="ft-brand">
+      <div class="ft-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="ft-logo-ico">☕</div>Brew Haven</div>
+      <p class="ft-desc">A premium café experience for those who believe good coffee is a ritual, not a routine. Three locations across Mumbai since 2019.</p>
+    </div>
+    <div class="ft-col"><h4>Explore</h4><ul>
+      <li><a href="#menu">Our Menu</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#about">Our Story</a></li>
+      <li><a href="#contact">Locations</a></li>
+    </ul></div>
+    <div class="ft-col"><h4>Experience</h4><ul>
+      <li><a onclick="openModal('reserveModal')">Reserve a Table</a></li>
+      <li><a onclick="showToast('📬 Email hello@brewhaven.in for workshops')">Barista Workshops</a></li>
+      <li><a onclick="showToast('📬 Email hello@brewhaven.in for private events')">Private Events</a></li>
+      <li><a onclick="showToast('☕ Bean subscriptions coming soon!')">Bean Subscriptions</a></li>
+    </ul></div>
+    <div class="ft-col"><h4>Connect</h4><ul>
+      <li><a onclick="window.open('https://instagram.com','_blank')">Instagram</a></li>
+      <li><a href="mailto:hello@brewhaven.in">hello@brewhaven.in</a></li>
+      <li><a href="tel:+919820012345">+91 98200 12345</a></li>
+      <li><a href="https://wa.me/919820012345" target="_blank">WhatsApp Us</a></li>
+    </ul></div>
+  </div>
+  <div class="ft-bottom">
+    <p class="ft-copy">© 2025 Brew Haven. All rights reserved. · <a onclick="showToast('Privacy policy')">Privacy</a> · <a onclick="showToast('Terms of service')">Terms</a></p>
+    <p class="ft-made">Made with ☕ in Mumbai</p>
+  </div>
+</footer>
+
+<script>
+// ─── LIGHTBOX DATA (all real photos) ───
+const PHOTOS = [
+  {src:'p_machine.jpg',    lbl:'Brew Haven — Barista Station'},
+  {src:'p_barista.jpg',    lbl:'Our Head Barista'},
+  {src:'p_lattepouring.jpg',lbl:'Latte Art — Made Fresh'},
+  {src:'p_stickynotes.jpg',lbl:'The Vibe Wall'},
+  {src:'p_quotwall.jpg',   lbl:'Happiness is a Cup of Coffee'},
+  {src:'p_foodspread.jpg', lbl:'Food Spread for Two'},
+  {src:'p_workshop.jpg',   lbl:'Barista Workshop'},
+  {src:'p_tiramisu.jpg',   lbl:'Brew Haven Tiramisu'},
+  {src:'p_choccake.jpg',   lbl:'Dark Noir Cake'},
+  {src:'p_matcha.jpg',     lbl:'Ceremonial Matcha'},
+  {src:'p_saffronlatte.jpg',lbl:'Kashmiri Saffron Latte'},
+  {src:'p_coldbrew.jpg',   lbl:'Midnight Cold Brew'},
+  {src:'p_pinklatte.jpg',  lbl:'Rose & Cardamom Latte'},
+  {src:'p_affogato.jpg',   lbl:'Affogato Special'},
+  {src:'p_cupping.jpg',    lbl:'Cupping Session'},
+  {src:'p_beans.jpg',      lbl:'Single-Origin Coffee Beans'},
+  {src:'p_cheeseslice.jpg',lbl:'Blueberry Cheesecake'},
+  {src:'p_strawcroissant.jpg',lbl:'Strawberry Croissant'},
+  {src:'p_counter.jpg',    lbl:'Brew Haven Counter'},
+  {src:'p_interior.jpg',   lbl:'Brew Haven Interior'},
+  {src:'p_menuboard.jpg',  lbl:'Our Menu Board'},
+  {src:'p_kitchen.jpg',    lbl:'Our Pastry Kitchen'},
+  {src:'p_coldbrewbottle.jpg',lbl:'Cold Brew Bottle'},
+  {src:'p_coffeecollage.jpg',lbl:'Coffee Collage'},
+  {src:'p_icedbubble.jpg', lbl:'Iced Coffee'},
+  {src:'p_cheesecakes.jpg',lbl:'Cheesecake Varieties'},
+  {src:'p_cappuccino.jpg', lbl:'Velvet Cappuccino'},
+];
+let lbIdx = 0;
+
+function openLb(idx) {
+  lbIdx = ((idx % PHOTOS.length) + PHOTOS.length) % PHOTOS.length;
+  const lb = document.getElementById('lb');
+  const img = document.getElementById('lbImg');
+  img.src = PHOTOS[lbIdx].src;
+  document.getElementById('lbCap').textContent = PHOTOS[lbIdx].lbl + '  ·  ' + (lbIdx+1) + ' / ' + PHOTOS.length;
+  lb.style.opacity = '1'; lb.style.pointerEvents = 'all';
+  document.body.style.overflow = 'hidden';
+}
+function closeLb(e, force) {
+  if (!force && e && e.target !== document.getElementById('lb')) return;
+  const lb = document.getElementById('lb');
+  lb.style.opacity = '0'; lb.style.pointerEvents = 'none';
+  document.body.style.overflow = '';
+}
+function lbNav(dir) {
+  lbIdx = ((lbIdx + dir) % PHOTOS.length + PHOTOS.length) % PHOTOS.length;
+  const img = document.getElementById('lbImg');
+  img.style.opacity = '0';
+  setTimeout(() => {
+    img.src = PHOTOS[lbIdx].src;
+    document.getElementById('lbCap').textContent = PHOTOS[lbIdx].lbl + '  ·  ' + (lbIdx+1) + ' / ' + PHOTOS.length;
+    img.style.opacity = '1';
+  }, 180);
+  img.style.transition = 'opacity .18s';
+}
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lb');
+  if (lb.style.opacity === '1') {
+    if (e.key === 'ArrowRight') lbNav(1);
+    if (e.key === 'ArrowLeft') lbNav(-1);
+    if (e.key === 'Escape') closeLb(null, true);
+  }
+});
+
+// ─── CART ───
+let cart = [];
+function toggleCart() {
+  const d = document.getElementById('cartDrawer'), o = document.getElementById('overlay');
+  const open = d.classList.toggle('open');
+  if (open) { o.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  else { o.classList.remove('show'); document.body.style.overflow = ''; }
+}
+function renderCart() {
+  const body = document.getElementById('cartBody'), ft = document.getElementById('cartFt');
+  const badge = document.getElementById('cartCount');
+  const total = cart.reduce((s,i) => s+i.price*i.qty, 0);
+  const count = cart.reduce((s,i) => s+i.qty, 0);
+  badge.textContent = count; badge.style.display = count > 0 ? 'flex' : 'none';
+  if (!cart.length) { body.innerHTML = '<div class="cart-empty"><span>☕</span>Your cart is empty!<br><small>Add something delicious</small></div>'; ft.style.display='none'; return; }
+  ft.style.display = 'block';
+  document.getElementById('cartTot').textContent = '₹' + total.toLocaleString('en-IN');
+  body.innerHTML = cart.map((item,i) => `
+    <div class="cart-item">
+      <img src="${item.img}" alt="${item.name}"/>
+      <div style="flex:1;min-width:0">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price} each · ₹${item.price*item.qty} total</div>
+        <div class="cart-item-qty">
+          <button class="qbtn" onclick="chQ(${i},-1)">−</button>
+          <span class="qnum">${item.qty}</span>
+          <button class="qbtn" onclick="chQ(${i},1)">+</button>
+          <button class="cart-rm" onclick="rmI(${i})">✕ Remove</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function chQ(i,d){ cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); renderCart(); }
+function rmI(i){ showToast('🗑 ' + cart[i].name + ' removed'); cart.splice(i,1); renderCart(); }
+function addToCart(name,price,img){
+  const ex = cart.find(x=>x.name===name);
+  if(ex){ ex.qty++; showToast('+1 ' + name); }
+  else { cart.push({name,price:+price,img,qty:1}); showToast('✓ ' + name + ' added!'); }
+  renderCart();
+}
+
+// ─── MODALS ───
+function openModal(id){ document.getElementById(id).classList.add('open'); document.getElementById('overlay').classList.add('show'); document.body.style.overflow='hidden'; }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); if(!document.querySelector('.modal.open')&&!document.getElementById('cartDrawer').classList.contains('open')){ document.getElementById('overlay').classList.remove('show'); document.body.style.overflow=''; } }
+function closeAll(){ document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); document.getElementById('cartDrawer').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); document.body.style.overflow=''; }
+
+// ─── MENU ITEMS ───
+function openItem(card){
+  const d = card.dataset;
+  document.getElementById('mImg').src = d.img;
+  document.getElementById('mTag').textContent = d.tag;
+  document.getElementById('mName').textContent = d.name;
+  document.getElementById('mDesc').textContent = d.desc;
+  document.getElementById('mPrice').textContent = '₹' + d.price;
+  document.getElementById('mAddBtn').onclick = () => { addToCart(d.name,d.price,d.img); closeModal('itemModal'); setTimeout(toggleCart,350); };
+  openModal('itemModal');
+}
+function quickAdd(btn){
+  const c = btn.closest('.mcard');
+  addToCart(c.dataset.name, c.dataset.price, c.dataset.img);
+  btn.textContent = '✓'; btn.style.background = 'var(--caramel)';
+  setTimeout(()=>{ btn.textContent='+'; btn.style.background=''; }, 1500);
+}
+function showTab(tab,btn){
+  document.querySelectorAll('.mcat').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+function filterMenu(inp){
+  const q = inp.value.trim().toLowerCase();
+  document.getElementById('msClear').classList.toggle('show', q.length>0);
+  if(!q){
+    document.querySelectorAll('.mcat').forEach(c=>c.classList.remove('active'));
+    document.querySelector('.mcat').classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+    document.querySelectorAll('.mcard').forEach(c=>c.classList.remove('hidden'));
+    document.getElementById('noRes').style.display='none'; return;
+  }
+  document.querySelectorAll('.mcat').forEach(c=>c.classList.add('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  let vis=0;
+  document.querySelectorAll('.mcard').forEach(card=>{
+    const match = (card.dataset.name+' '+card.dataset.desc+' '+card.dataset.tag).toLowerCase().includes(q);
+    card.classList.toggle('hidden',!match);
+    if(match) vis++;
+  });
+  document.getElementById('noRes').style.display = vis===0?'block':'none';
+}
+function clearSearch(){ const inp=document.getElementById('menuSearch'); inp.value=''; filterMenu(inp); inp.focus(); }
+
+// ─── RESERVE ───
+function submitReserve(){
+  const n=document.getElementById('rName').value.trim(), p=document.getElementById('rPhone').value.trim();
+  const dt=document.getElementById('rDate').value, tm=document.getElementById('rTime').value;
+  const loc=document.getElementById('rLoc').value;
+  if(!n||!p||!dt||!tm){ showToast('⚠️ Please fill all required fields'); return; }
+  const fmt = new Date(dt).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  closeModal('reserveModal');
+  showToast(`🎉 Reserved for ${n} at ${loc} on ${fmt} at ${tm}!`, 5000);
+  ['rName','rPhone','rDate','rNote'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ─── CHECKOUT ───
+function openCheckout(){
+  if(!cart.length){ showToast('⚠️ Your cart is empty'); return; }
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('coPreview').innerHTML = '<strong>Your Order</strong><br>' + cart.map(i=>`${i.name} × ${i.qty} — ₹${i.price*i.qty}`).join('<br>') + '<hr style="border:none;border-top:1px solid var(--latte);margin:8px 0"><strong>Total: ₹'+total.toLocaleString('en-IN')+'</strong>';
+  document.getElementById('cartDrawer').classList.remove('open');
+  openModal('checkoutModal');
+}
+function placeOrder(){
+  const n=document.getElementById('coName').value.trim(), p=document.getElementById('coPhone').value.trim();
+  if(!n||!p){ showToast('⚠️ Please enter your name and phone'); return; }
+  closeModal('checkoutModal'); cart=[]; renderCart();
+  showToast(`🎉 Order placed for ${n}! WhatsApp confirmation coming shortly.`, 5500);
+  document.getElementById('coName').value=''; document.getElementById('coPhone').value='';
+}
+
+// ─── EVENTS ───
+function openEvModal(card){
+  document.getElementById('evImg').src = card.dataset.img;
+  document.getElementById('evTag').textContent = card.dataset.tag;
+  document.getElementById('evTitle').innerHTML = card.dataset.title;
+  document.getElementById('evDesc').textContent = card.dataset.desc;
+  document.getElementById('evPriceInfo').textContent = card.dataset.price;
+  openModal('evModal');
+}
+function bookEvent(){
+  const n=document.getElementById('evName').value.trim(), p=document.getElementById('evPhone').value.trim();
+  if(!n||!p){ showToast('⚠️ Please enter your name and phone'); return; }
+  closeModal('evModal');
+  showToast(`🎉 Booked for ${n}! Confirmation via WhatsApp.`, 5000);
+  document.getElementById('evName').value=''; document.getElementById('evPhone').value='';
+}
+
+// ─── NEWSLETTER ───
+function submitNL(){
+  const inp=document.getElementById('nlEmail'), msg=document.getElementById('nlMsg');
+  const val=inp.value.trim();
+  if(!val){ msg.textContent='Please enter your email.'; msg.className='nl-msg err'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)){ msg.textContent="Invalid email — try again!"; msg.className='nl-msg err'; return; }
+  inp.value=''; msg.textContent='🎉 Welcome! Your 10% code is on its way.'; msg.className='nl-msg ok';
+  setTimeout(()=>{ msg.textContent=''; msg.className='nl-msg'; }, 7000);
+}
+document.getElementById('nlEmail').addEventListener('keydown', e=>{ if(e.key==='Enter') submitNL(); });
+
+// ─── CONTACT FORM ───
+function selSubject(btn){ document.querySelectorAll('.cf-sbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function submitCF(){
+  const n=document.getElementById('cfName').value.trim(), e=document.getElementById('cfEmail').value.trim(), m=document.getElementById('cfMsg').value.trim();
+  if(!n){ showToast('⚠️ Please enter your name'); return; }
+  if(!e||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ showToast('⚠️ Please enter a valid email'); return; }
+  if(!m||m.length<10){ showToast('⚠️ Please write a longer message'); return; }
+  const btn=document.querySelector('.fsub-btn'); btn.textContent='Sending…'; btn.disabled=true;
+  setTimeout(()=>{ document.getElementById('cfInner').style.display='none'; document.getElementById('cfSuccess').classList.add('show'); }, 1200);
+}
+function resetCF(){ document.getElementById('cfInner').style.display='block'; document.getElementById('cfSuccess').classList.remove('show'); ['cfName','cfEmail','cfMsg'].forEach(id=>document.getElementById(id).value=''); const btn=document.querySelector('.fsub-btn'); btn.textContent='Send Message ✉️'; btn.disabled=false; }
+
+// ─── TOAST ───
+let toastT;
+function showToast(msg,dur=3200){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ─── NAVBAR ───
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled',window.scrollY>60);
+  document.getElementById('prog').style.width=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100)+'%';
+  document.getElementById('backTop').classList.toggle('show',window.scrollY>500);
+  const ticker=document.querySelector('.ticker');
+  if(ticker) ticker.style.transform = window.scrollY>80 ? 'translateY(-100%)' : '';
+},{ passive:true });
+
+// ─── HERO SLIDESHOW ───
+const slides=document.querySelectorAll('.hslide'), dots=document.querySelectorAll('.hdot');
+let cur=0, slideTimer;
+function goSlide(idx){
+  slides[cur].classList.remove('active'); dots[cur].classList.remove('active');
+  cur=((idx%slides.length)+slides.length)%slides.length;
+  slides[cur].classList.add('active'); dots[cur].classList.add('active');
+}
+function startSlides(){ clearInterval(slideTimer); slideTimer=setInterval(()=>goSlide(cur+1),5000); }
+startSlides();
+const heroEl=document.getElementById('hero');
+if(heroEl){ heroEl.addEventListener('mouseenter',()=>clearInterval(slideTimer)); heroEl.addEventListener('mouseleave',startSlides); }
+// Touch swipe on hero
+let tx=0;
+heroEl.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+heroEl.addEventListener('touchend',e=>{ const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50){ clearInterval(slideTimer); goSlide(dx<0?cur+1:cur-1); startSlides(); } },{passive:true});
+// Floating cards reveal
+setTimeout(()=>document.querySelectorAll('.hfc').forEach((el,i)=>setTimeout(()=>el.classList.add('vis'),i*260+1800)),100);
+
+// ─── MOBILE MENU ───
+function toggleMobile(){ const h=document.getElementById('hamburger'),m=document.getElementById('mobMenu'); h.classList.toggle('open'); m.classList.toggle('open'); document.body.style.overflow=m.classList.contains('open')?'hidden':''; }
+function closeMobile(){ document.getElementById('hamburger').classList.remove('open'); document.getElementById('mobMenu').classList.remove('open'); document.body.style.overflow=''; }
+
+// ─── SCROLL REVEAL ───
+new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('vis'); } }),{threshold:.1})
+  .observe !== undefined && document.querySelectorAll('.reveal').forEach(el=>
+  new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('vis'); } }),{threshold:.1}).observe(el));
+
+// ─── COUNTERS ───
+new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(!entry.isIntersecting) return;
+  const el=entry.target, target=+el.dataset.target, suffix=el.dataset.suffix||'';
+  let cur=0; const step=Math.max(1,Math.ceil(target/(1600/16)));
+  const t=setInterval(()=>{ cur=Math.min(cur+step,target); el.textContent=target>=1000?(cur/1000).toFixed(0)+suffix:cur+suffix; if(cur>=target) clearInterval(t); },16);
+}),{threshold:.5}).observe !== undefined && document.querySelectorAll('[data-target]').forEach(el=>
+  new IntersectionObserver(entries=>entries.forEach(entry=>{ if(!entry.isIntersecting) return; const target=+el.dataset.target,suffix=el.dataset.suffix||''; let cur=0; const step=Math.max(1,Math.ceil(target/(1600/16))); const t=setInterval(()=>{ cur=Math.min(cur+step,target); el.textContent=target>=1000?(cur/1000).toFixed(0)+suffix:cur+suffix; if(cur>=target) clearInterval(t); },16); }),{threshold:.5}).observe(el));
+
+// ─── LOYALTY BAR ───
+new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting) setTimeout(()=>{ document.getElementById('loyaltyBar').style.width='71%'; },300); }),{threshold:.3}).observe(document.getElementById('loyalty'));
+
+// ─── PRELOADER ───
+window.addEventListener('load',()=>setTimeout(()=>{ document.getElementById('pre').classList.add('gone'); setTimeout(()=>document.getElementById('pre').remove(),700); },1700));
+
+// ─── MIN DATE ───
+document.getElementById('rDate').min=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
